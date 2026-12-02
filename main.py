@@ -17,11 +17,24 @@ LINE = (
 OUTPUT_DIR = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
 
 
+def validate(line: str) -> None:
+    """Enforce the brief's review contract before anything is written.
+
+    The review must be 1..159 characters, a single line with no stray
+    whitespace, and must actually give the planet its one star.
+    """
+    if not 1 <= len(line) <= 159:
+        raise ValueError(f"review must be 1..159 characters, got {len(line)}")
+    if "\n" in line or "\r" in line:
+        raise ValueError("review must be a single line")
+    if line != line.strip():
+        raise ValueError("review must not carry stray whitespace")
+    if "One star" not in line:
+        raise ValueError("review must contain 'One star'")
+
+
 def main() -> None:
-    # The scorer accepts 1..159 characters, and the entry must stay one line.
-    assert 1 <= len(LINE) <= 159, len(LINE)
-    assert "\n" not in LINE, "entry must be a single line"
-    assert LINE == LINE.strip(), "entry must not carry stray whitespace"
+    validate(LINE)
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     path = os.path.join(OUTPUT_DIR, "entry.txt")
     with open(path, "w", encoding="utf-8") as f:
